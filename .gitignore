@@ -5,3 +5,7 @@ __pycache__/
 world_state.json
 *.log
 .env
+.pytest_cache/
+*.egg-info/
+dist/
+build/

@@ -1,9 +1,4 @@
 @echo off
-echo 🛑 Stopping all SpeedNet Simulation processes...
-
-:: /F = Forcefully terminate
-:: /IM = Image Name (the program name)
-taskkill /F /IM python.exe
-
-echo 💀 All Python processes killed.
+echo SpeedNet no longer terminates unrelated Python processes.
+echo Focus the simulator terminal and press Ctrl+C to stop it safely.
 pause

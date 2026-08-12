@@ -1,67 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SpeedNet Command Center</title>
-    <meta http-equiv="refresh" content="2">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { background-color: #121212; color: #fff; font-family: 'Segoe UI', sans-serif; }
-        .card { background-color: #1e1e1e; border: 1px solid #333; margin-bottom: 20px; color: #fff; }
-        .card-header { background-color: #2d2d2d; border-bottom: 1px solid #444; font-weight: bold; color: #fff; }
-        .text-muted { color: #adb5bd !important; }
-        .led-sign-container {
-            background: #000; border: 4px solid #444; border-radius: 10px; padding: 20px;
-            text-align: center; margin-bottom: 30px; box-shadow: 0 0 20px rgba(0,0,0,0.8);
-        }
-        .led-sign-text {
-            color: #ff3333; font-family: 'Courier New', monospace; font-size: 4rem; font-weight: 900;
-            text-shadow: 0 0 20px #ff0000; border: 2px solid #ff3333; border-radius: 50%;
-            width: 150px; height: 150px; line-height: 140px; margin: 0 auto; background: #110000;
-        }
-        .metric-label { font-size: 0.7rem; text-transform: uppercase; color: #888; }
-        .metric-value { font-size: 0.9rem; font-weight: bold; color: #fff; }
-        .status-safe { color: #00ff88; } .status-warn { color: #ffcc00; } .status-danger { color: #ff3333; }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="2">
+  <title>SpeedNet command center</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #07111f; color: #e2e8f0; }
+    header, main { width: min(1120px, calc(100% - 32px)); margin: auto; }
+    header { padding: 28px 0 18px; display: flex; justify-content: space-between; align-items: center; }
+    h1, h2, p { margin: 0; }
+    .subtle { color: #94a3b8; }
+    .hero { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; padding: 28px; border: 1px solid #1e3a5f; border-radius: 20px; background: linear-gradient(135deg, #0f2740, #0b1d31); }
+    .limit { width: 170px; height: 170px; border: 10px solid #f8fafc; outline: 8px solid #ef4444; border-radius: 50%; display: grid; place-items: center; color: #111827; background: #f8fafc; font: 800 58px/1 ui-monospace, monospace; }
+    .hero h2 { font-size: clamp(28px, 5vw, 48px); margin-bottom: 12px; }
+    .stats { display: flex; gap: 16px; margin-top: 24px; }
+    .stat { padding: 12px 16px; background: #07111f; border-radius: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; padding: 24px 0 40px; }
+    .card { padding: 18px; border: 1px solid #1e3a5f; border-radius: 16px; background: #0b1d31; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .node-limit { font: 700 34px/1 ui-monospace, monospace; color: #34d399; }
+    dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 0; }
+    dt { color: #64748b; font-size: 12px; text-transform: uppercase; }
+    dd { margin: 2px 0 0; font-weight: 650; }
+    .reason { color: #a5f3fc; font-size: 13px; margin-top: 14px; }
+    @media (max-width: 620px) { .hero { grid-template-columns: 1fr; } .limit { margin: auto; } }
+  </style>
 </head>
 <body>
-    <nav class="navbar navbar-dark bg-dark mb-4 border-bottom border-info">
-        <div class="container-fluid"><span class="navbar-brand mb-0 h1">🚦 SpeedNet</span></div>
-    </nav>
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="led-sign-container">
-                    <div style="color:#ffcc00; font-weight:bold; margin-bottom:10px;">⚠️ Active Zone Limit</div>
-                    <div class="led-sign-text">{{ zone_speed }}</div>
-                </div>
-            </div>
-        </div>
-        <h5 class="text-white border-bottom pb-2">📡 Live Telemetry (Updated Logic)</h5>
-        <div class="row">
-            {% for id, data in nodes.items() %}
-            <div class="col-md-3 col-6"> 
-                <div class="card">
-                    <div class="card-header p-2 d-flex justify-content-between">
-                        <span>{{ id }}</span>
-                        <span>{% if data.is_night %}🌙{% else %}☀️{% endif %}</span>
-                    </div>
-                    <div class="card-body p-2 text-center">
-                        <div class="mb-2" style="font-size: 1.5rem; font-weight: bold; color: {% if data.speed_limit >= 80 %}#00ff88{% elif data.speed_limit >= 50 %}#ffcc00{% else %}#ff3333{% endif %}">
-                            {{ data.speed_limit }}
-                        </div>
-                        <div class="row text-start">
-                            <div class="col-6"><div class="metric-label">Rain</div><div class="metric-value">{{ data.rain }}</div></div>
-                            <div class="col-6"><div class="metric-label">Wind</div><div class="metric-value">{{ data.wind }} km/h</div></div>
-                            <div class="col-6 mt-2"><div class="metric-label">Traffic</div><div class="metric-value">{{ data.traffic }}</div></div>
-                            <div class="col-6 mt-2"><div class="metric-label">Vis</div><div class="metric-value">{{ data.vis }}m</div></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
+  <header><div><h1>SpeedNet</h1><p class="subtle">Fog-edge advisory speed simulation</p></div><span class="subtle">auto-refresh · 2s</span></header>
+  <main>
+    <section class="hero">
+      <div class="limit" aria-label="Zone advisory speed">{{ zone_speed }}</div>
+      <div><h2>Active zone advisory</h2><p class="subtle">The most constrained active edge node sets the shared zone limit.</p><div class="stats"><div class="stat"><b>{{ active_node_count }}</b><br><span class="subtle">active nodes</span></div><div class="stat"><b>km/h</b><br><span class="subtle">advisory unit</span></div></div></div>
+    </section>
+    <section class="grid" aria-label="Active node telemetry">
+      {% for id, data in nodes.items() %}
+      <article class="card">
+        <div class="card-head"><b>{{ id }}</b><span>{% if data.is_night %}Night{% else %}Day{% endif %}</span></div>
+        <div class="node-limit">{{ data.speed_limit }} <small>km/h</small></div>
+        <dl><div><dt>Rain</dt><dd>{{ data.rain }}</dd></div><div><dt>Visibility</dt><dd>{{ data.vis }} m</dd></div><div><dt>Traffic</dt><dd>{{ data.traffic }}/min</dd></div><div><dt>Wind</dt><dd>{{ data.wind }} km/h</dd></div></dl>
+        <p class="reason">{{ data.reasons | join(' · ') }}</p>
+      </article>
+      {% else %}
+      <article class="card"><b>Waiting for sensor telemetry</b><p class="subtle">Start the deterministic simulator to populate this dashboard.</p></article>
+      {% endfor %}
+    </section>
+  </main>
 </body>
 </html>

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "speednet-simulator"
+version = "0.2.0"
+description = "Deterministic fog-edge simulation for dynamic highway speed advisories"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "Anant Goel"}]
+dependencies = ["flask>=3.0,<4", "requests>=2.31,<3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5", "pip-audit>=2.9"]
+
+[tool.setuptools]
+py-modules = ["server", "simulation", "speed_logic"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
