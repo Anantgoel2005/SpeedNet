@@ -5,7 +5,7 @@ import re
 import threading
 import time
 from dataclasses import asdict, dataclass
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template, request
 
@@ -72,7 +72,7 @@ class NodeRegistry:
             "vis": reading.visibility,
             "speed_limit": decision.speed_limit,
             "reasons": list(decision.reasons),
-            "last_seen": datetime.now(UTC).isoformat(),
+            "last_seen": datetime.now(timezone.utc).isoformat(),
             "_seen_monotonic": self.clock(),
         }
         with self._lock:
